@@ -223,7 +223,7 @@ export function SocialSurface({
                       {remainingSentences.map((sentence, idx) => (
                         <div
                           key={`${thread.id}-rem-${idx}`}
-                          className="flex items-start pl-[25px] sm:pl-[27px] pt-[1px]"
+                          className="flex items-start pl-[31px] sm:pl-[33px] pt-[1px]"
                         >
                           <p className="font-ui text-[13px] sm:text-[14px] md:text-[14.5px] text-[#2F2C27] leading-[1.42] min-w-0">
                             {sentence}

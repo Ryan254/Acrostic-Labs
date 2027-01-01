@@ -355,7 +355,7 @@ export function PublisherSurface({
                     weaveData.trailingDenseLines.map((line, idx) => (
                       <div
                         key={`dense-t-${idx}`}
-                        className="flex items-center leading-[1.35] pl-[25px] sm:pl-[27px] pt-[1px]"
+                        className="flex items-center leading-[1.35] pl-[31px] sm:pl-[33px] pt-[1px]"
                       >
                         <p className="font-editorial text-[13px] sm:text-[14.5px] md:text-[15.5px] text-[#3C3832] min-w-0 break-words">
                           {line}
@@ -395,7 +395,7 @@ export function PublisherSurface({
                       weaveData.trailingSentences.map((sentence, idx) => (
                         <div
                           key={`sent-t-${idx}`}
-                          className="flex items-start leading-[1.38] pl-[27px] sm:pl-[32px] md:pl-[36px]"
+                          className="flex items-start leading-[1.38] pl-[35px] sm:pl-[40px] md:pl-[42px]"
                         >
                           <p className="font-editorial text-[13.5px] sm:text-[15.5px] md:text-[17px] text-[#3C3832] pt-[2px] min-w-0">
                             {sentence}
@@ -404,29 +404,17 @@ export function PublisherSurface({
                       ))}
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-[16px]">
+                  <div className="flex flex-col gap-[14px] md:gap-[16px]">
                     {groupItemsByWord(weaveData.paragraphs).map((wordGroup, gIdx) => (
                       <div
                         key={`pg-${gIdx}-${wordGroup.map((w) => w.letter).join("")}`}
-                        className="flex flex-col gap-[10px]"
+                        className="flex flex-col gap-[3px] md:gap-[4px]"
                       >
                         {wordGroup.map((item, idx) => (
                           <div
                             key={`para-${gIdx}-${idx}-${item.letter}`}
-                            className="relative flex items-start gap-[5px] md:gap-[7px]"
+                            className="flex items-stretch gap-[5px] sm:gap-[6px] md:gap-[8px]"
                           >
-                            {wordGroup.length > 1 && idx < wordGroup.length - 1 && (
-                              <span
-                                aria-hidden="true"
-                                style={{
-                                  backgroundColor:
-                                    tileStyle.opacity < 45
-                                      ? "rgba(26, 25, 22, 0.14)"
-                                      : `${activeBrand.tileBgFrom}33`,
-                                }}
-                                className="pointer-events-none absolute left-[21px] md:left-[33px] top-[48px] md:top-[68px] bottom-[-10px] w-[2px] rounded-full"
-                              />
-                            )}
                             <AcrosticTile
                               letter={item.letter}
                               brand={activeBrand}
@@ -434,8 +422,8 @@ export function PublisherSurface({
                               tileStyle={tileStyle}
                               onClick={handleLetterClick}
                             />
-                            <div className="min-w-0 pt-[1px] md:pt-[2px]">
-                              <p className="font-editorial text-[15px] md:text-[16.5px] leading-[1.48] md:leading-[1.52] text-[#1A1916] min-w-0 max-w-[66ch]">
+                            <div className="flex items-center min-w-0 py-[1px]">
+                              <p className="font-editorial text-[13.5px] sm:text-[15px] md:text-[16.5px] leading-[1.38] sm:leading-[1.46] md:leading-[1.52] text-[#1A1916] min-w-0 max-w-[66ch]">
                                 <span className="font-medium tracking-[-0.01em]">
                                   {item.firstWordRest}
                                 </span>
@@ -448,11 +436,11 @@ export function PublisherSurface({
                     ))}
                     {weaveData.trailingProse &&
                       weaveData.trailingProse.length > 0 && (
-                        <div className="mt-1 pt-3 border-t border-[#E5DEC9] pl-[49px] md:pl-[75px] space-y-3">
+                        <div className="mt-1 pt-3 border-t border-[#E5DEC9] pl-[61px] sm:pl-[72px] md:pl-[82px] space-y-3">
                           {weaveData.trailingProse.map((paragraph, idx) => (
                             <p
                               key={`trail-${idx}`}
-                              className="font-editorial text-[15px] md:text-[16.5px] leading-[1.52] md:leading-[1.58] text-[#2F2C27] max-w-[66ch]"
+                              className="font-editorial text-[13.5px] sm:text-[15px] md:text-[16.5px] leading-[1.38] sm:leading-[1.46] md:leading-[1.54] text-[#2F2C27] max-w-[66ch]"
                             >
                               {paragraph}
                             </p>
