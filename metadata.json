@@ -1,0 +1,6 @@
+{
+  "name": "Acrostic Labs",
+  "description": "The fourth pillar of digital advertising — runtime Gemini API acrostic synthesis across digital publishers, AI chat, and social media.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

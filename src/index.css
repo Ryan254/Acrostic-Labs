@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-serif: "Newsreader", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #faf7f0;
+  --color-paper-warm: #f3efe5;
+  --color-paper-rule: #d6cfc2;
+  --color-paper-rule-strong: #bfb6a5;
+  --color-ink: #1a1916;
+  --color-ink-muted: #5c574f;
+  --color-ink-subtle: #787166;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #faf7f0;
+    color: #1a1916;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: clip;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #0f1e36;
+    outline-offset: 2px;
+  }
+}
+
+.broadsheet-double-rule {
+  border-top: 1px solid #d6cfc2;
+  border-bottom: 1px solid #d6cfc2;
+  box-shadow: inset 0 3px 0 #faf7f0, inset 0 4px 0 #d6cfc2;
+}
+
+.broadsheet-double-bottom {
+  position: relative;
+  border-bottom: 1px solid #bfb6a5;
+}
+
+.broadsheet-double-bottom::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background-color: #d6cfc2;
+}
+
+.broadsheet-double-top {
+  position: relative;
+  border-top: 1px solid #bfb6a5;
+}
+
+.broadsheet-double-top::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -4px;
+  height: 1px;
+  background-color: #d6cfc2;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.font-editorial {
+  font-family: "Newsreader", Georgia, Cambria, serif;
+}
+
+.font-ui {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-telemetry {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth compositor-only drawer and weave transitions */
+@keyframes acrosticFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-acrostic-in {
+  animation: acrosticFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-acrostic-in {
+    animation: none;
+  }
+}
