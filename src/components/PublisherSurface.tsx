@@ -10,7 +10,11 @@ import type {
   LetterCadence,
   WeaveResponse,
 } from "../shared/types.ts";
-import { AcrosticLineRow, AcrosticTile } from "./AcrosticTile.tsx";
+import {
+  AcrosticTile,
+  AcrosticWordList,
+  groupItemsByWord,
+} from "./AcrosticTile.tsx";
 import { VerificationPill } from "./VerificationPill.tsx";
 
 const HERO_IMAGE = "/src/assets/images/editorial_small_business_1798806246451.jpg";
@@ -58,7 +62,7 @@ export function PublisherSurface({
   const handleLetterClick = (letter: string) => onOpenOffer(letter, "Publisher");
 
   return (
-    <div className="max-w-[1140px] mx-auto px-4 md:px-8 pt-6 md:pt-10 pb-16">
+    <div className="max-w-[1140px] mx-auto px-3 sm:px-5 md:px-8 pt-6 md:pt-10 pb-16">
       {/* Compact Broadsheet Hero Manifesto Strip */}
       <section className="pb-6 md:pb-8 broadsheet-double-bottom">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -325,13 +329,13 @@ export function PublisherSurface({
           {/* Live Dual Woven Structures — 100% IDENTICAL CONTENT ON MOBILE & DESKTOP */}
           {viewMode === "woven" && !loading && weaveData && (
             <div className="mt-7 animate-acrostic-in">
-              {/* 1. Upper "Dense Lines" Woven Block */}
-              <div className="py-5 border-y border-[#D6CFC2] bg-[#F5F1E8]/60 px-3 md:px-5 rounded-[2px]">
+              {/* 1. Upper "Dense Lines" Woven Block — fits whole keyword cleanly at a glance */}
+              <div className="py-4 sm:py-5 border-y border-[#D6CFC2] bg-[#F5F1E8]/60 px-2.5 sm:px-4 md:px-5 rounded-[2px]">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-[#5C574F]">
                     Executive Summary · Dense Lines
                   </span>
-                  <span className="font-telemetry text-[11px] text-[#5C574F]">
+                  <span className="font-telemetry text-[11px] text-[#5C574F] whitespace-nowrap shrink-0">
                     {weaveData.denseLines.length} woven
                     {weaveData.trailingDenseLines &&
                     weaveData.trailingDenseLines.length > 0
@@ -339,24 +343,21 @@ export function PublisherSurface({
                       : ""}
                   </span>
                 </div>
-                <div className="flex flex-col gap-[2px]">
-                  {weaveData.denseLines.map((item, idx) => (
-                    <AcrosticLineRow
-                      key={`dense-${idx}-${item.letter}`}
-                      item={item}
-                      brand={activeBrand}
-                      variant="dense"
-                      tileStyle={tileStyle}
-                      onTileClick={handleLetterClick}
-                    />
-                  ))}
+                <div className="flex flex-col gap-[3px]">
+                  <AcrosticWordList
+                    items={weaveData.denseLines}
+                    brand={activeBrand}
+                    variant="dense"
+                    tileStyle={tileStyle}
+                    onTileClick={handleLetterClick}
+                  />
                   {weaveData.trailingDenseLines &&
                     weaveData.trailingDenseLines.map((line, idx) => (
                       <div
                         key={`dense-t-${idx}`}
-                        className="flex items-center leading-[24px] md:leading-[26px] pl-[24px] md:pl-[26px]"
+                        className="flex items-center leading-[1.35] pl-[25px] sm:pl-[27px] pt-[1px]"
                       >
-                        <p className="font-editorial text-[14.5px] md:text-[15.5px] text-[#3C3832] leading-snug min-w-0 break-words">
+                        <p className="font-editorial text-[13px] sm:text-[14.5px] md:text-[15.5px] text-[#3C3832] min-w-0 break-words">
                           {line}
                         </p>
                       </div>
@@ -382,58 +383,72 @@ export function PublisherSurface({
                 </div>
 
                 {cadence === "sentences" ? (
-                  <div className="flex flex-col gap-[2px]">
-                    {weaveData.sentences.map((item, idx) => (
-                      <AcrosticLineRow
-                        key={`sent-${idx}-${item.letter}`}
-                        item={item}
-                        brand={activeBrand}
-                        variant="sentence"
-                        tileStyle={tileStyle}
-                        onTileClick={handleLetterClick}
-                      />
-                    ))}
+                  <div className="flex flex-col gap-[4px]">
+                    <AcrosticWordList
+                      items={weaveData.sentences}
+                      brand={activeBrand}
+                      variant="sentence"
+                      tileStyle={tileStyle}
+                      onTileClick={handleLetterClick}
+                    />
                     {weaveData.trailingSentences &&
                       weaveData.trailingSentences.map((sentence, idx) => (
                         <div
                           key={`sent-t-${idx}`}
-                          className="flex items-start leading-[1.42] pl-[30px] md:pl-[36px]"
+                          className="flex items-start leading-[1.38] pl-[27px] sm:pl-[32px] md:pl-[36px]"
                         >
-                          <p className="font-editorial text-[15.5px] md:text-[17.5px] text-[#3C3832] pt-[2px] md:pt-[3px] min-w-0">
+                          <p className="font-editorial text-[13.5px] sm:text-[15.5px] md:text-[17px] text-[#3C3832] pt-[2px] min-w-0">
                             {sentence}
                           </p>
                         </div>
                       ))}
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-[5px]">
-                    {weaveData.paragraphs.map((item, idx) => (
+                  <div className="flex flex-col gap-[16px]">
+                    {groupItemsByWord(weaveData.paragraphs).map((wordGroup, gIdx) => (
                       <div
-                        key={`para-${idx}-${item.letter}`}
-                        className={`flex items-stretch ${
-                          item.phraseBreakBefore ? "mt-[10px]" : ""
-                        }`}
+                        key={`pg-${gIdx}-${wordGroup.map((w) => w.letter).join("")}`}
+                        className="flex flex-col gap-[10px]"
                       >
-                        <AcrosticTile
-                          letter={item.letter}
-                          brand={activeBrand}
-                          size="paragraph"
-                          tileStyle={tileStyle}
-                          onClick={handleLetterClick}
-                        />
-                        <div className="flex items-center py-[2px] md:py-[3px] min-w-0">
-                          <p className="font-editorial text-[15px] md:text-[16.5px] leading-[1.48] md:leading-[1.52] text-[#1A1916] min-w-0 max-w-[66ch]">
-                            <span className="font-medium tracking-[-0.01em]">
-                              {item.firstWordRest}
-                            </span>
-                            {item.bodyText ? ` ${item.bodyText}` : ""}
-                          </p>
-                        </div>
+                        {wordGroup.map((item, idx) => (
+                          <div
+                            key={`para-${gIdx}-${idx}-${item.letter}`}
+                            className="relative flex items-start gap-[5px] md:gap-[7px]"
+                          >
+                            {wordGroup.length > 1 && idx < wordGroup.length - 1 && (
+                              <span
+                                aria-hidden="true"
+                                style={{
+                                  backgroundColor:
+                                    tileStyle.opacity < 45
+                                      ? "rgba(26, 25, 22, 0.14)"
+                                      : `${activeBrand.tileBgFrom}33`,
+                                }}
+                                className="pointer-events-none absolute left-[21px] md:left-[33px] top-[48px] md:top-[68px] bottom-[-10px] w-[2px] rounded-full"
+                              />
+                            )}
+                            <AcrosticTile
+                              letter={item.letter}
+                              brand={activeBrand}
+                              size="paragraph"
+                              tileStyle={tileStyle}
+                              onClick={handleLetterClick}
+                            />
+                            <div className="min-w-0 pt-[1px] md:pt-[2px]">
+                              <p className="font-editorial text-[15px] md:text-[16.5px] leading-[1.48] md:leading-[1.52] text-[#1A1916] min-w-0 max-w-[66ch]">
+                                <span className="font-medium tracking-[-0.01em]">
+                                  {item.firstWordRest}
+                                </span>
+                                {item.bodyText ? ` ${item.bodyText}` : ""}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     ))}
                     {weaveData.trailingProse &&
                       weaveData.trailingProse.length > 0 && (
-                        <div className="mt-2 pt-3 border-t border-[#E5DEC9] pl-[43px] md:pl-[74px] space-y-3">
+                        <div className="mt-1 pt-3 border-t border-[#E5DEC9] pl-[49px] md:pl-[75px] space-y-3">
                           {weaveData.trailingProse.map((paragraph, idx) => (
                             <p
                               key={`trail-${idx}`}

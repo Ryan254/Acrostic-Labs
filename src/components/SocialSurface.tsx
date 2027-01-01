@@ -14,7 +14,7 @@ import type {
   SocialThreadSeed,
   WeaveResponse,
 } from "../shared/types.ts";
-import { AcrosticLineRow } from "./AcrosticTile.tsx";
+import { AcrosticWordList } from "./AcrosticTile.tsx";
 import { VerificationPill } from "./VerificationPill.tsx";
 
 const AVATAR_URLS: Record<SocialThreadSeed["avatarKey"], string> = {
@@ -55,7 +55,7 @@ export function SocialSurface({
   const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
 
   return (
-    <div className="max-w-[840px] mx-auto px-4 md:px-6 pt-6 md:pt-10 pb-20">
+    <div className="max-w-[840px] mx-auto px-3 sm:px-5 md:px-6 pt-6 md:pt-10 pb-20">
       <div className="pb-6 border-b border-[#D6CFC2]">
         <p className="text-[11.5px] uppercase tracking-[0.14em] text-[#5C574F] font-medium">
           Surface C · Rich-Text Social Networks
@@ -207,28 +207,25 @@ export function SocialSurface({
 
                 {!isLoading && woven && woven.socialLines ? (
                   <div className="space-y-3 animate-acrostic-in">
-                    {/* Woven opening lines (1..K) */}
-                    <div className="flex flex-col gap-[2px]">
-                      {woven.socialLines.map((item, idx) => (
-                        <AcrosticLineRow
-                          key={`${thread.id}-w-${idx}`}
-                          item={item}
-                          brand={activePalette}
-                          variant="social"
-                          tileStyle={tileStyle}
-                          onTileClick={(letter) =>
-                            onOpenOffer(letter, "Social Networks")
-                          }
-                        />
-                      ))}
+                    {/* Woven opening lines (1..K) — uniform square tiles grouped by word */}
+                    <div className="flex flex-col gap-[4px]">
+                      <AcrosticWordList
+                        items={woven.socialLines}
+                        brand={activePalette}
+                        variant="social"
+                        tileStyle={tileStyle}
+                        onTileClick={(letter) =>
+                          onOpenOffer(letter, "Social Networks")
+                        }
+                      />
 
                       {/* Remaining canonical sentences (K+1..N) aligned flush with text column — ZERO lost info! */}
                       {remainingSentences.map((sentence, idx) => (
                         <div
                           key={`${thread.id}-rem-${idx}`}
-                          className="flex items-start pl-[26px] md:pl-[27px] pt-[1px]"
+                          className="flex items-start pl-[25px] sm:pl-[27px] pt-[1px]"
                         >
-                          <p className="font-ui text-[14.5px] md:text-[15px] text-[#2F2C27] leading-[1.5] min-w-0">
+                          <p className="font-ui text-[13px] sm:text-[14px] md:text-[14.5px] text-[#2F2C27] leading-[1.42] min-w-0">
                             {sentence}
                           </p>
                         </div>

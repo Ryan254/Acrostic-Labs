@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { SUGGESTED_CHAT_PROMPTS } from "../shared/brands.ts";
 import type { TileStyleConfig } from "../shared/tileStyles.ts";
 import type { BrandPalette, ChatResponse } from "../shared/types.ts";
-import { AcrosticLineRow } from "./AcrosticTile.tsx";
+import { AcrosticWordList } from "./AcrosticTile.tsx";
 import { VerificationPill } from "./VerificationPill.tsx";
 
 export interface ChatTurn {
@@ -192,18 +192,15 @@ export function AiChatSurface({
                     {turn.response.opening}
                   </p>
 
-                  {/* Woven Acrostic Core — zero ellipsis, natural phrase word breaks */}
-                  <div className="py-2 flex flex-col gap-[2px]">
-                    {turn.response.acrosticCore.map((item, idx) => (
-                      <AcrosticLineRow
-                        key={`${turn.id}-core-${idx}`}
-                        item={item}
-                        brand={activeBrand}
-                        variant="chat"
-                        tileStyle={tileStyle}
-                        onTileClick={(letter) => onOpenOffer(letter, "AI Chat")}
-                      />
-                    ))}
+                  {/* Woven Acrostic Core — uniform square tiles, grouped cleanly per word */}
+                  <div className="py-1.5">
+                    <AcrosticWordList
+                      items={turn.response.acrosticCore}
+                      brand={activeBrand}
+                      variant="chat"
+                      tileStyle={tileStyle}
+                      onTileClick={(letter) => onOpenOffer(letter, "AI Chat")}
+                    />
                   </div>
 
                   {/* Full conversational continuation so answers never stop short at keyword length */}
