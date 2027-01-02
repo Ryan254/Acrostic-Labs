@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   getEmojiMotionClass,
   resolveSignalEmojis,
@@ -6,6 +7,9 @@ import {
 import {
   computeTileVisualStyle,
   DEFAULT_TILE_STYLE,
+  TILE_LETTER_HEIGHT_DEFAULT,
+  TILE_LETTER_HEIGHT_MAX,
+  TILE_LETTER_HEIGHT_MIN,
   TILE_LETTER_SIZE_DEFAULT,
   TILE_LETTER_SIZE_MAX,
   TILE_LETTER_SIZE_MIN,
@@ -22,6 +26,81 @@ function getSafeLetterSizeFactor(tileStyle: TileStyleConfig): number {
   return clamped / 100;
 }
 
+function getSafeLetterHeightProgress(tileStyle: TileStyleConfig): number {
+  const raw =
+    typeof tileStyle.letterHeight === "number" && Number.isFinite(tileStyle.letterHeight)
+      ? tileStyle.letterHeight
+      : TILE_LETTER_HEIGHT_DEFAULT;
+  const clamped = Math.max(
+    TILE_LETTER_HEIGHT_MIN,
+    Math.min(TILE_LETTER_HEIGHT_MAX, raw)
+  );
+  return (clamped - TILE_LETTER_HEIGHT_MIN) / (TILE_LETTER_HEIGHT_MAX - TILE_LETTER_HEIGHT_MIN);
+}
+
+interface TightGlyphMetrics {
+  left: number;
+  width: number;
+  ascent: number;
+  height: number;
+  fontPx: number;
+}
+
+let sharedMeasureCanvas: HTMLCanvasElement | null = null;
+
+function measureTightGlyph(
+  letter: string,
+  fontFamily: string,
+  fontWeight: number,
+  fontPx: number
+): TightGlyphMetrics {
+  const fallback: TightGlyphMetrics = {
+    left: -fontPx * 0.42,
+    width: fontPx * 0.84,
+    ascent: fontPx * 0.72,
+    height: fontPx * 0.74,
+    fontPx,
+  };
+  if (typeof document === "undefined") return fallback;
+  try {
+    if (!sharedMeasureCanvas) {
+      sharedMeasureCanvas = document.createElement("canvas");
+    }
+    const ctx = sharedMeasureCanvas.getContext("2d");
+    if (!ctx) return fallback;
+    ctx.font = `${fontWeight} ${fontPx}px ${fontFamily}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const m = ctx.measureText(letter);
+    const hasTight =
+      typeof m.actualBoundingBoxAscent === "number" &&
+      typeof m.actualBoundingBoxDescent === "number" &&
+      m.actualBoundingBoxAscent > 0;
+    if (!hasTight) return fallback;
+    const ascent = m.actualBoundingBoxAscent;
+    const descent = Math.max(0, m.actualBoundingBoxDescent);
+    const leftBound =
+      typeof m.actualBoundingBoxLeft === "number"
+        ? -m.actualBoundingBoxLeft
+        : -m.width / 2;
+    const rightBound =
+      typeof m.actualBoundingBoxRight === "number"
+        ? m.actualBoundingBoxRight
+        : m.width / 2;
+    const width = Math.max(1, rightBound - leftBound);
+    const height = Math.max(1, ascent + descent);
+    return {
+      left: leftBound - 1,
+      width: width + 2,
+      ascent: ascent + 1,
+      height: height + 2,
+      fontPx,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 interface AcrosticTileProps {
   letter: string;
   brand: BrandPalette;
@@ -33,7 +112,8 @@ interface AcrosticTileProps {
 /**
  * Full-height, well-proportioned acrostic tile that matches the exact vertical height
  * of its line or paragraph with ZERO blank holes and ZERO connecting line clutter.
- * Every letter scales identically via the user's uniform letterSize control.
+ * Every letter scales identically via the user's uniform letterSize control, and can
+ * optionally stretch vertically via letterHeight right up to the full box height.
  */
 export function AcrosticTile({
   letter,
@@ -44,6 +124,12 @@ export function AcrosticTile({
 }: AcrosticTileProps) {
   const { style: baseStyle, font } = computeTileVisualStyle(tileStyle, brand);
   const sizeFactor = getSafeLetterSizeFactor(tileStyle);
+  const heightProgress = getSafeLetterHeightProgress(tileStyle);
+  const containerRef = useRef<HTMLElement | null>(null);
+  const [boxMetrics, setBoxMetrics] = useState<{
+    tileH: number;
+    glyph: TightGlyphMetrics | null;
+  }>({ tileH: 0, glyph: null });
 
   const sizeClass =
     size === "dense"
@@ -57,19 +143,94 @@ export function AcrosticTile({
       : "self-stretch w-[28px] sm:w-[30px] min-h-[28px] sm:min-h-[30px] text-[16px] sm:text-[17.5px] leading-none rounded-[2px] py-[2px]";
 
   const glyphScale = font.letterScale * sizeFactor;
+  const shouldStretchHeight = heightProgress > 0;
 
-  const scaledGlyph = (
-    <span
-      className="leading-none inline-block"
-      style={{ fontSize: `${glyphScale.toFixed(3)}em` }}
-    >
-      {letter}
-    </span>
-  );
+  useLayoutEffect(() => {
+    if (!shouldStretchHeight) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const computed = window.getComputedStyle(el);
+      const baseFontPx = parseFloat(computed.fontSize) || 16;
+      const effectiveFontPx = baseFontPx * glyphScale;
+      const tileH = el.clientHeight;
+      const glyph = measureTightGlyph(
+        letter,
+        font.fontFamily,
+        font.fontWeight,
+        effectiveFontPx
+      );
+      setBoxMetrics((prev) =>
+        prev.tileH === tileH &&
+        prev.glyph &&
+        Math.abs(prev.glyph.fontPx - glyph.fontPx) < 0.25 &&
+        Math.abs(prev.glyph.height - glyph.height) < 0.25
+          ? prev
+          : { tileH, glyph }
+      );
+    };
+
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(update).catch(() => {});
+    }
+    return () => {
+      ro.disconnect();
+    };
+  }, [shouldStretchHeight, letter, font.fontFamily, font.fontWeight, glyphScale]);
+
+  const edgePad = size === "paragraph" ? 10 : 6;
+  const glyphContent = (() => {
+    if (shouldStretchHeight && boxMetrics.glyph && boxMetrics.tileH > 0) {
+      const g = boxMetrics.glyph;
+      const maxInkH = Math.max(g.height, boxMetrics.tileH - edgePad);
+      const targetH = g.height + (maxInkH - g.height) * heightProgress;
+      return (
+        <svg
+          width={g.width}
+          height={targetH}
+          viewBox={`${g.left} ${-g.ascent} ${g.width} ${g.height}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="block shrink-0 overflow-visible"
+        >
+          <text
+            x="0"
+            y="0"
+            textAnchor="middle"
+            dominantBaseline="alphabetic"
+            fill="currentColor"
+            style={{
+              fontFamily: font.fontFamily,
+              fontWeight: font.fontWeight,
+              fontSize: `${g.fontPx}px`,
+            }}
+          >
+            {letter}
+          </text>
+        </svg>
+      );
+    }
+
+    return (
+      <span
+        className="leading-none inline-block"
+        style={{ fontSize: `${glyphScale.toFixed(3)}em` }}
+      >
+        {letter}
+      </span>
+    );
+  })();
 
   if (onClick) {
     return (
       <button
+        ref={(node) => {
+          containerRef.current = node;
+        }}
         type="button"
         onClick={() => onClick(letter)}
         title={`View ${brand.name} — "${brand.adWord}"`}
@@ -77,18 +238,21 @@ export function AcrosticTile({
         style={baseStyle}
         className={`inline-flex items-center justify-center shrink-0 select-none cursor-pointer transition-all duration-150 hover:scale-[1.06] hover:brightness-110 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1916] ${sizeClass}`}
       >
-        {scaledGlyph}
+        {glyphContent}
       </button>
     );
   }
 
   return (
     <span
+      ref={(node) => {
+        containerRef.current = node;
+      }}
       aria-hidden="true"
       style={baseStyle}
       className={`inline-flex items-center justify-center shrink-0 select-none transition-all duration-150 ${sizeClass}`}
     >
-      {scaledGlyph}
+      {glyphContent}
     </span>
   );
 }

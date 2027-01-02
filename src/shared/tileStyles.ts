@@ -37,6 +37,8 @@ export interface TileStyleConfig {
   blurGlass: boolean;
   /** Uniform letter size scale percentage inside every tile (safe readability bounds) */
   letterSize: number;
+  /** Letter vertical height fill: 100 (natural) to 200 (matches full box/paragraph height) */
+  letterHeight: number;
   /** Optional contextual emoji tile(s) after the last letter of the acrostic */
   showEmoji: boolean;
   emojiMode: "single" | "all";
@@ -46,6 +48,10 @@ export interface TileStyleConfig {
 export const TILE_LETTER_SIZE_MIN = 80;
 export const TILE_LETTER_SIZE_MAX = 125;
 export const TILE_LETTER_SIZE_DEFAULT = 105;
+
+export const TILE_LETTER_HEIGHT_MIN = 100;
+export const TILE_LETTER_HEIGHT_MAX = 200;
+export const TILE_LETTER_HEIGHT_DEFAULT = 100;
 
 export const TILE_FONTS: TileFontOption[] = [
   {
@@ -205,6 +211,7 @@ export const DEFAULT_TILE_STYLE: TileStyleConfig = {
   customTextHex: null,
   blurGlass: false,
   letterSize: TILE_LETTER_SIZE_DEFAULT,
+  letterHeight: TILE_LETTER_HEIGHT_DEFAULT,
   showEmoji: false,
   emojiMode: "single",
   emojiMotion: "animated",

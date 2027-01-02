@@ -5,6 +5,8 @@ import {
   DEFAULT_TILE_STYLE,
   TILE_FINISHES,
   TILE_FONTS,
+  TILE_LETTER_HEIGHT_MAX,
+  TILE_LETTER_HEIGHT_MIN,
   TILE_LETTER_SIZE_MAX,
   TILE_LETTER_SIZE_MIN,
   type TileStyleConfig,
@@ -166,6 +168,38 @@ export function TileAtelierDrawer({
               Every letter adjusts equally within safe bounds so the word stays
               quick to spot, crisp, and memorizable at a glance.
             </p>
+            <div className="pt-2.5 border-t border-[#E5DEC9] space-y-1.5">
+              <div className="flex items-center justify-between text-[12px]">
+                <label
+                  htmlFor="tile-letter-height-slider"
+                  className="font-semibold text-[#1A1916]"
+                >
+                  Letter Height (Box Fill)
+                </label>
+                <span className="font-telemetry text-[#1A1916] font-medium">
+                  {tileStyle.letterHeight >= TILE_LETTER_HEIGHT_MAX
+                    ? "Full Box"
+                    : `${tileStyle.letterHeight}%`}
+                </span>
+              </div>
+              <input
+                id="tile-letter-height-slider"
+                type="range"
+                min={TILE_LETTER_HEIGHT_MIN}
+                max={TILE_LETTER_HEIGHT_MAX}
+                step={5}
+                value={tileStyle.letterHeight}
+                onChange={(e) =>
+                  onChange({ ...tileStyle, letterHeight: Number(e.target.value) })
+                }
+                className="w-full accent-[#1A1916] cursor-pointer"
+              />
+              <div className="flex justify-between text-[10.5px] text-[#787166]">
+                <span>Natural (100%)</span>
+                <span>Taller</span>
+                <span>Full Paragraph Height</span>
+              </div>
+            </div>
           </div>
 
           {/* Optional Signal Emoji Tile Controls */}

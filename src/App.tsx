@@ -17,6 +17,8 @@ import {
   DEFAULT_TILE_STYLE,
   TILE_FINISHES,
   TILE_FONTS,
+  TILE_LETTER_HEIGHT_MAX,
+  TILE_LETTER_HEIGHT_MIN,
   TILE_LETTER_SIZE_MAX,
   TILE_LETTER_SIZE_MIN,
   type TileStyleConfig,
@@ -59,6 +61,13 @@ function loadInitialTileStyle(): TileStyleConfig {
             Math.min(TILE_LETTER_SIZE_MAX, Math.round(parsed.letterSize))
           )
         : DEFAULT_TILE_STYLE.letterSize;
+    const letterHeight =
+      typeof parsed.letterHeight === "number" && Number.isFinite(parsed.letterHeight)
+        ? Math.max(
+            TILE_LETTER_HEIGHT_MIN,
+            Math.min(TILE_LETTER_HEIGHT_MAX, Math.round(parsed.letterHeight))
+          )
+        : DEFAULT_TILE_STYLE.letterHeight;
     const emojiMode =
       parsed.emojiMode === "all" || parsed.emojiMode === "single"
         ? parsed.emojiMode
@@ -78,6 +87,7 @@ function loadInitialTileStyle(): TileStyleConfig {
         typeof parsed.customTextHex === "string" ? parsed.customTextHex : null,
       blurGlass: Boolean(parsed.blurGlass),
       letterSize,
+      letterHeight,
       showEmoji: Boolean(parsed.showEmoji),
       emojiMode,
       emojiMotion,
