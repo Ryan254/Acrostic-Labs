@@ -136,21 +136,9 @@ export function PublisherSurface({
             <button
               type="button"
               onClick={onOpenCustomModal}
-              style={
-                activeBrand.isCustom
-                  ? {
-                      background: `linear-gradient(160deg, ${activeBrand.tileBgFrom} 0%, ${activeBrand.tileBgTo} 100%)`,
-                      color: activeBrand.tileText,
-                    }
-                  : undefined
-              }
-              className={`px-3 py-1.5 text-[12px] font-medium rounded-[2px] border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeBrand.isCustom
-                  ? "border-transparent font-telemetry tracking-[0.04em]"
-                  : "bg-transparent text-[#3B0D18] border-[#3B0D18]/40 hover:bg-[#3B0D18]/5"
-              }`}
+              className="px-3 py-1.5 text-[12px] font-medium rounded-[2px] border transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-transparent text-[#3B0D18] border-[#3B0D18]/40 hover:bg-[#3B0D18]/5"
             >
-              {activeBrand.isCustom ? activeBrand.adWord : "+ Custom Phrase"}
+              + Custom Phrase
             </button>
           </div>
         </div>

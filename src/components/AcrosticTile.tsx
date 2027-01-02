@@ -110,6 +110,8 @@ export function AcrosticLineRow({
   const openingWeightClass =
     variant === "dense" || variant === "sentence" ? "font-medium" : "font-semibold";
 
+  const hasTrailingText = Boolean(item.firstWordRest || item.bodyText);
+
   return (
     <div className={`flex items-stretch ${tileGapClass} ${breakSpacing}`}>
       <AcrosticTile
@@ -119,14 +121,16 @@ export function AcrosticLineRow({
         tileStyle={tileStyle}
         onClick={onTileClick}
       />
-      <div className="flex items-center min-w-0 py-[1px]">
-        <p className={textClass}>
-          <span className={`${openingWeightClass} tracking-[-0.01em]`}>
-            {item.firstWordRest}
-          </span>
-          {item.bodyText ? ` ${item.bodyText}` : ""}
-        </p>
-      </div>
+      {hasTrailingText && (
+        <div className="flex items-center min-w-0 py-[1px]">
+          <p className={textClass}>
+            <span className={`${openingWeightClass} tracking-[-0.01em]`}>
+              {item.firstWordRest}
+            </span>
+            {item.bodyText ? ` ${item.bodyText}` : ""}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

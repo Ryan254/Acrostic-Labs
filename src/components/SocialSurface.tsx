@@ -104,7 +104,7 @@ export function SocialSurface({
             onClick={onOpenCustomModal}
             className="px-2.5 py-1.5 text-[11.5px] font-medium text-[#3B0D18] border border-[#3B0D18]/40 rounded-[2px] hover:bg-[#3B0D18]/5 cursor-pointer whitespace-nowrap shrink-0"
           >
-            {activeBrand.isCustom ? activeBrand.adWord : "+ Custom Signal"}
+            + Custom Signal
           </button>
           <button
             type="button"

@@ -696,13 +696,27 @@ RULES:
   });
 
   // Complete, grammatical Dense Lines (NEVER sliced mid-sentence!)
-  const denseLines = denseLetters.map((ch, i) =>
-    toAcrosticItem(
-      ch,
-      ensureLeadingLetter(adaptedDense[i] || targetDenseLines[i] || "", ch),
-      breakIndices.has(i)
-    )
-  );
+  // When the phrase is longer than the summary lines, append the remaining letters as
+  // standalone tiles with no trailing sentence so the entire signal stays clearly readable.
+  const denseLines = [
+    ...denseLetters.map((ch, i) =>
+      toAcrosticItem(
+        ch,
+        ensureLeadingLetter(adaptedDense[i] || targetDenseLines[i] || "", ch),
+        breakIndices.has(i)
+      )
+    ),
+    ...letterArr.slice(denseAdaptCount).map((ch, offset) => {
+      const i = denseAdaptCount + offset;
+      return {
+        letter: ch,
+        firstWordRest: "",
+        bodyText: "",
+        fullText: ch,
+        phraseBreakBefore: breakIndices.has(i),
+      };
+    }),
+  ];
 
   // Verbatim remaining lines for Sentences view
   const verbatimRemainingSentences = useSentenceLevelForPhrase
@@ -710,7 +724,7 @@ RULES:
     : verbatimRemainingUnits.map((p) => firstSentenceOf(p));
 
   const finalCheck = checkAlignment(activeLetterStr, paragraphs);
-  const denseFinalCheck = checkAlignment(denseLetterStr, denseLines);
+  const denseFinalCheck = checkAlignment(letters, denseLines);
   const combinedAligned = finalCheck.allMatched && denseFinalCheck.allMatched;
   const combinedRate = Math.min(finalCheck.rate, denseFinalCheck.rate);
 
