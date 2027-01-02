@@ -35,7 +35,17 @@ export interface TileStyleConfig {
   customBgHex: string | null;
   customTextHex: string | null;
   blurGlass: boolean;
+  /** Uniform letter size scale percentage inside every tile (safe readability bounds) */
+  letterSize: number;
+  /** Optional contextual emoji tile(s) after the last letter of the acrostic */
+  showEmoji: boolean;
+  emojiMode: "single" | "all";
+  emojiMotion: "still" | "animated";
 }
+
+export const TILE_LETTER_SIZE_MIN = 80;
+export const TILE_LETTER_SIZE_MAX = 125;
+export const TILE_LETTER_SIZE_DEFAULT = 105;
 
 export const TILE_FONTS: TileFontOption[] = [
   {
@@ -194,6 +204,10 @@ export const DEFAULT_TILE_STYLE: TileStyleConfig = {
   customBgHex: null,
   customTextHex: null,
   blurGlass: false,
+  letterSize: TILE_LETTER_SIZE_DEFAULT,
+  showEmoji: false,
+  emojiMode: "single",
+  emojiMotion: "animated",
 };
 
 function hexToRgba(hex: string, alpha: number): string {

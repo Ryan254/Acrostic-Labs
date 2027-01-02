@@ -1,8 +1,12 @@
 import { ArrowUpRight, BookOpen, Palette, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { CANONICAL_ARTICLE } from "../shared/brands.ts";
+import { resolveSignalEmojis } from "../shared/signalEmojis.ts";
 import {
   computeTileVisualStyle,
+  TILE_LETTER_SIZE_DEFAULT,
+  TILE_LETTER_SIZE_MAX,
+  TILE_LETTER_SIZE_MIN,
   type TileStyleConfig,
 } from "../shared/tileStyles.ts";
 import type {
@@ -11,6 +15,8 @@ import type {
   WeaveResponse,
 } from "../shared/types.ts";
 import {
+  AcrosticEmojiStrip,
+  AcrosticEmojiTile,
   AcrosticTile,
   AcrosticWordList,
   groupItemsByWord,
@@ -396,38 +402,52 @@ export function PublisherSurface({
                   </div>
                 ) : (
                   <div className="flex flex-col gap-[14px] md:gap-[16px]">
-                    {groupItemsByWord(weaveData.paragraphs).map((wordGroup, gIdx) => (
-                      <div
-                        key={`pg-${gIdx}-${wordGroup.map((w) => w.letter).join("")}`}
-                        className="flex flex-col gap-[3px] md:gap-[4px]"
-                      >
-                        {wordGroup.map((item, idx) => (
+                    {(() => {
+                      const paraGroups = groupItemsByWord(weaveData.paragraphs);
+                      return paraGroups.map((wordGroup, gIdx) => {
+                        const isLastGroup = gIdx === paraGroups.length - 1;
+                        return (
                           <div
-                            key={`para-${gIdx}-${idx}-${item.letter}`}
-                            className="flex items-stretch gap-[5px] sm:gap-[6px] md:gap-[8px]"
+                            key={`pg-${gIdx}-${wordGroup.map((w) => w.letter).join("")}`}
+                            className="flex flex-col gap-[3px] md:gap-[4px]"
                           >
-                            <AcrosticTile
-                              letter={item.letter}
-                              brand={activeBrand}
-                              size="paragraph"
-                              tileStyle={tileStyle}
-                              onClick={handleLetterClick}
-                            />
-                            <div className="flex items-center min-w-0 py-[1px]">
-                              <p className="font-editorial text-[13.5px] sm:text-[15px] md:text-[16.5px] leading-[1.38] sm:leading-[1.46] md:leading-[1.52] text-[#1A1916] min-w-0 max-w-[66ch]">
-                                <span className="font-medium tracking-[-0.01em]">
-                                  {item.firstWordRest}
-                                </span>
-                                {item.bodyText ? ` ${item.bodyText}` : ""}
-                              </p>
-                            </div>
+                            {wordGroup.map((item, idx) => (
+                              <div
+                                key={`para-${gIdx}-${idx}-${item.letter}`}
+                                className="flex items-stretch gap-[5px] sm:gap-[6px] md:gap-[8px]"
+                              >
+                                <AcrosticTile
+                                  letter={item.letter}
+                                  brand={activeBrand}
+                                  size="paragraph"
+                                  tileStyle={tileStyle}
+                                  onClick={handleLetterClick}
+                                />
+                                <div className="flex items-center min-w-0 py-[1px]">
+                                  <p className="font-editorial text-[13.5px] sm:text-[15px] md:text-[16.5px] leading-[1.38] sm:leading-[1.46] md:leading-[1.52] text-[#1A1916] min-w-0 max-w-[66ch]">
+                                    <span className="font-medium tracking-[-0.01em]">
+                                      {item.firstWordRest}
+                                    </span>
+                                    {item.bodyText ? ` ${item.bodyText}` : ""}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                            {isLastGroup && (
+                              <AcrosticEmojiStrip
+                                brand={activeBrand}
+                                size="paragraph"
+                                tileStyle={tileStyle}
+                                onTileClick={handleLetterClick}
+                              />
+                            )}
                           </div>
-                        ))}
-                      </div>
-                    ))}
+                        );
+                      });
+                    })()}
                     {weaveData.trailingProse &&
                       weaveData.trailingProse.length > 0 && (
-                        <div className="mt-1 pt-3 border-t border-[#E5DEC9] pl-[61px] sm:pl-[72px] md:pl-[82px] space-y-3">
+                        <div className="mt-1 pt-3 border-t border-[#E5DEC9] pl-[65px] sm:pl-[76px] md:pl-[86px] space-y-3">
                           {weaveData.trailingProse.map((paragraph, idx) => (
                             <p
                               key={`trail-${idx}`}
@@ -483,23 +503,53 @@ export function PublisherSurface({
               Active Phrase Preview
             </h3>
             <div className="mt-3 space-y-1.5">
-              {phraseWords.map((word, wi) => (
-                <div key={`pw-${wi}`} className="flex flex-wrap gap-1">
-                  {word.split("").map((ch, idx) => (
-                    <span
-                      key={`preview-${wi}-${idx}`}
-                      style={{
-                        ...previewTileStyle,
-                        fontSize: `${Math.round(18 * previewFont.letterScale)}px`,
-                        lineHeight: 1,
-                      }}
-                      className="w-7 h-8 inline-flex items-center justify-center rounded-[2px] transition-all duration-150"
-                    >
-                      {ch}
-                    </span>
-                  ))}
-                </div>
-              ))}
+              {(() => {
+                const rawSize =
+                  typeof tileStyle.letterSize === "number" &&
+                  Number.isFinite(tileStyle.letterSize)
+                    ? tileStyle.letterSize
+                    : TILE_LETTER_SIZE_DEFAULT;
+                const sizeFactor =
+                  Math.max(
+                    TILE_LETTER_SIZE_MIN,
+                    Math.min(TILE_LETTER_SIZE_MAX, rawSize)
+                  ) / 100;
+                const previewEmojis = tileStyle.showEmoji
+                  ? resolveSignalEmojis(activeBrand.adWord, tileStyle.emojiMode)
+                  : [];
+                return phraseWords.map((word, wi) => {
+                  const isLastWord = wi === phraseWords.length - 1;
+                  return (
+                    <div key={`pw-${wi}`} className="flex flex-wrap gap-1 items-center">
+                      {word.split("").map((ch, idx) => (
+                        <span
+                          key={`preview-${wi}-${idx}`}
+                          style={{
+                            ...previewTileStyle,
+                            fontSize: `${Math.round(
+                              18 * previewFont.letterScale * sizeFactor
+                            )}px`,
+                            lineHeight: 1,
+                          }}
+                          className="w-7 h-8 inline-flex items-center justify-center rounded-[2px] transition-all duration-150"
+                        >
+                          {ch}
+                        </span>
+                      ))}
+                      {isLastWord &&
+                        previewEmojis.map((emoji, ei) => (
+                          <AcrosticEmojiTile
+                            key={`pw-emoji-${emoji.char}-${ei}`}
+                            emoji={emoji}
+                            brand={activeBrand}
+                            size="preview-sm"
+                            tileStyle={tileStyle}
+                          />
+                        ))}
+                    </div>
+                  );
+                });
+              })()}
             </div>
             <button
               type="button"

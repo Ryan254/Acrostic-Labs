@@ -1,10 +1,15 @@
 import { ArrowUpRight, CheckCircle2, X } from "lucide-react";
+import { resolveSignalEmojis } from "../shared/signalEmojis.ts";
 import {
   computeTileVisualStyle,
   DEFAULT_TILE_STYLE,
+  TILE_LETTER_SIZE_DEFAULT,
+  TILE_LETTER_SIZE_MAX,
+  TILE_LETTER_SIZE_MIN,
   type TileStyleConfig,
 } from "../shared/tileStyles.ts";
 import type { BrandPalette } from "../shared/types.ts";
+import { AcrosticEmojiTile } from "./AcrosticTile.tsx";
 
 interface OfferDrawerProps {
   open: boolean;
@@ -31,6 +36,16 @@ export function OfferDrawer({
     tileStyle,
     brand
   );
+  const rawSize =
+    typeof tileStyle.letterSize === "number" && Number.isFinite(tileStyle.letterSize)
+      ? tileStyle.letterSize
+      : TILE_LETTER_SIZE_DEFAULT;
+  const sizeFactor =
+    Math.max(TILE_LETTER_SIZE_MIN, Math.min(TILE_LETTER_SIZE_MAX, rawSize)) / 100;
+  const offerEmojis = tileStyle.showEmoji
+    ? resolveSignalEmojis(brand.adWord, tileStyle.emojiMode)
+    : [];
+  const offerWords = brand.adWord.split(" ").filter(Boolean);
   let highlightedOnce = false;
 
   return (
@@ -71,10 +86,9 @@ export function OfferDrawer({
 
           <div className="py-6 space-y-5">
             <div className="space-y-1.5">
-              {brand.adWord
-                .split(" ")
-                .filter(Boolean)
-                .map((word, wi) => (
+              {offerWords.map((word, wi) => {
+                const isLastWord = wi === offerWords.length - 1;
+                return (
                   <div key={`ow-${wi}`} className="flex flex-wrap items-center gap-1">
                     {word.split("").map((letter, idx) => {
                       const isClicked =
@@ -88,7 +102,9 @@ export function OfferDrawer({
                           key={`${wi}-${letter}-${idx}`}
                           style={{
                             ...tileVisualStyle,
-                            fontSize: `${Math.round(16 * activeFont.letterScale)}px`,
+                            fontSize: `${Math.round(
+                              16 * activeFont.letterScale * sizeFactor
+                            )}px`,
                             lineHeight: 1,
                             boxShadow: isClicked
                               ? tileVisualStyle.boxShadow
@@ -104,8 +120,19 @@ export function OfferDrawer({
                         </span>
                       );
                     })}
+                    {isLastWord &&
+                      offerEmojis.map((emoji, ei) => (
+                        <AcrosticEmojiTile
+                          key={`ow-emoji-${emoji.char}-${ei}`}
+                          emoji={emoji}
+                          brand={brand}
+                          size="preview-sm"
+                          tileStyle={tileStyle}
+                        />
+                      ))}
                   </div>
-                ))}
+                );
+              })}
             </div>
 
             <div className="text-[12.5px] text-[#5C574F]">
@@ -113,7 +140,7 @@ export function OfferDrawer({
               {clickedLetter && clickedSurface ? (
                 <>
                   {" "}
-                  · Opened via letter{" "}
+                  · Opened via {/^[A-Z]$/i.test(clickedLetter) ? "letter" : "emoji"}{" "}
                   <strong className="font-telemetry text-[#1A1916]">
                     {clickedLetter}
                   </strong>{" "}

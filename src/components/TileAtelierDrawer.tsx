@@ -1,12 +1,16 @@
 import { RotateCcw, X } from "lucide-react";
+import { resolveSignalEmojis } from "../shared/signalEmojis.ts";
 import {
   computeTileVisualStyle,
   DEFAULT_TILE_STYLE,
   TILE_FINISHES,
   TILE_FONTS,
+  TILE_LETTER_SIZE_MAX,
+  TILE_LETTER_SIZE_MIN,
   type TileStyleConfig,
 } from "../shared/tileStyles.ts";
 import type { BrandPalette } from "../shared/types.ts";
+import { AcrosticEmojiTile } from "./AcrosticTile.tsx";
 
 interface TileAtelierDrawerProps {
   open: boolean;
@@ -34,6 +38,15 @@ export function TileAtelierDrawer({
     .replace(/\s+/g, "")
     .slice(0, 7)
     .split("");
+
+  const sizeFactor =
+    Math.max(
+      TILE_LETTER_SIZE_MIN,
+      Math.min(TILE_LETTER_SIZE_MAX, tileStyle.letterSize)
+    ) / 100;
+
+  const previewEmojis = resolveSignalEmojis(brand.adWord, tileStyle.emojiMode);
+  const allMatchedEmojis = resolveSignalEmojis(brand.adWord, "all");
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -85,7 +98,7 @@ export function TileAtelierDrawer({
                 Live Specimen
               </span>
               <span className="font-telemetry">
-                {activeFont.name} · {tileStyle.opacity}%
+                {activeFont.name} · {tileStyle.letterSize}% · {tileStyle.opacity}%
               </span>
             </div>
             <div className="flex items-center gap-1.5 pt-1 flex-wrap">
@@ -94,7 +107,7 @@ export function TileAtelierDrawer({
                   key={`${letter}-${idx}`}
                   style={{
                     ...previewTileStyle,
-                    fontSize: `${Math.round(28 * activeFont.letterScale)}px`,
+                    fontSize: `${Math.round(28 * activeFont.letterScale * sizeFactor)}px`,
                     lineHeight: 0.9,
                   }}
                   className="w-10 h-11 inline-flex items-center justify-center rounded-[2px] select-none transition-all duration-150"
@@ -102,11 +115,151 @@ export function TileAtelierDrawer({
                   {letter}
                 </span>
               ))}
+              {tileStyle.showEmoji &&
+                previewEmojis.map((emoji, idx) => (
+                  <AcrosticEmojiTile
+                    key={`spec-emoji-${emoji.char}-${idx}`}
+                    emoji={emoji}
+                    brand={brand}
+                    size="preview-lg"
+                    tileStyle={tileStyle}
+                  />
+                ))}
             </div>
             <p className="font-editorial text-[13px] text-[#4A453D] pt-1">
               Updates instantaneously across Publisher, AI Chat, and Social
-              Networks—preserving full legibility at every opacity.
+              Networks—scaling every letter uniformly inside safe readability limits.
             </p>
+          </div>
+
+          {/* Uniform Letter Size Control */}
+          <div className="border border-[#D6CFC2] bg-white/75 rounded-[3px] p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-[12px]">
+              <label
+                htmlFor="tile-letter-size-slider"
+                className="font-semibold text-[#1A1916]"
+              >
+                Letter Size (Uniform Scale)
+              </label>
+              <span className="font-telemetry text-[#1A1916] font-medium">
+                {tileStyle.letterSize}%
+              </span>
+            </div>
+            <input
+              id="tile-letter-size-slider"
+              type="range"
+              min={TILE_LETTER_SIZE_MIN}
+              max={TILE_LETTER_SIZE_MAX}
+              step={5}
+              value={tileStyle.letterSize}
+              onChange={(e) =>
+                onChange({ ...tileStyle, letterSize: Number(e.target.value) })
+              }
+              className="w-full accent-[#1A1916] cursor-pointer"
+            />
+            <div className="flex justify-between text-[10.5px] text-[#787166]">
+              <span>Compact ({TILE_LETTER_SIZE_MIN}%)</span>
+              <span>Balanced (105%)</span>
+              <span>Bold Fill ({TILE_LETTER_SIZE_MAX}%)</span>
+            </div>
+            <p className="text-[11.5px] text-[#5C574F] leading-[1.45]">
+              Every letter adjusts equally within safe bounds so the word stays
+              quick to spot, crisp, and memorizable at a glance.
+            </p>
+          </div>
+
+          {/* Optional Signal Emoji Tile Controls */}
+          <div className="border border-[#D6CFC2] bg-white/75 rounded-[3px] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[12px] font-semibold text-[#1A1916]">
+                  Signal Emoji Tile
+                </div>
+                <div className="text-[11px] text-[#5C574F] mt-0.5">
+                  Optional matching-size box after the last letter (
+                  {allMatchedEmojis.map((e) => e.char).join(" ")})
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={tileStyle.showEmoji}
+                onClick={() =>
+                  onChange({ ...tileStyle, showEmoji: !tileStyle.showEmoji })
+                }
+                className={`px-3 py-1.5 text-[11.5px] font-medium rounded-[2px] border cursor-pointer transition-colors shrink-0 ${
+                  tileStyle.showEmoji
+                    ? "bg-[#1A1916] text-[#FAF7F0] border-[#1A1916]"
+                    : "bg-[#F3EFE5] text-[#5C574F] border-[#D6CFC2] hover:text-[#1A1916]"
+                }`}
+              >
+                {tileStyle.showEmoji ? "Enabled" : "Off"}
+              </button>
+            </div>
+
+            {tileStyle.showEmoji && (
+              <div className="pt-2.5 border-t border-[#E5DEC9] space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[12px] font-medium text-[#1A1916]">
+                    Emoji Count
+                  </span>
+                  <div className="inline-flex items-center bg-[#EFEAE0] border border-[#D6CFC2] rounded-[3px] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => onChange({ ...tileStyle, emojiMode: "single" })}
+                      className={`px-2.5 py-1 text-[11.5px] font-medium rounded-[2px] cursor-pointer transition-colors ${
+                        tileStyle.emojiMode === "single"
+                          ? "bg-[#FAF7F0] text-[#1A1916] shadow-xs"
+                          : "text-[#5C574F] hover:text-[#1A1916]"
+                      }`}
+                    >
+                      Best One ({allMatchedEmojis[0]?.char})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onChange({ ...tileStyle, emojiMode: "all" })}
+                      className={`px-2.5 py-1 text-[11.5px] font-medium rounded-[2px] cursor-pointer transition-colors ${
+                        tileStyle.emojiMode === "all"
+                          ? "bg-[#FAF7F0] text-[#1A1916] shadow-xs"
+                          : "text-[#5C574F] hover:text-[#1A1916]"
+                      }`}
+                    >
+                      All ({allMatchedEmojis.map((e) => e.char).join("")})
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[12px] font-medium text-[#1A1916]">
+                    Emoji Motion
+                  </span>
+                  <div className="inline-flex items-center bg-[#EFEAE0] border border-[#D6CFC2] rounded-[3px] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => onChange({ ...tileStyle, emojiMotion: "still" })}
+                      className={`px-2.5 py-1 text-[11.5px] font-medium rounded-[2px] cursor-pointer transition-colors ${
+                        tileStyle.emojiMotion === "still"
+                          ? "bg-[#FAF7F0] text-[#1A1916] shadow-xs"
+                          : "text-[#5C574F] hover:text-[#1A1916]"
+                      }`}
+                    >
+                      Still
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onChange({ ...tileStyle, emojiMotion: "animated" })}
+                      className={`px-2.5 py-1 text-[11.5px] font-medium rounded-[2px] cursor-pointer transition-colors ${
+                        tileStyle.emojiMotion === "animated"
+                          ? "bg-[#FAF7F0] text-[#1A1916] shadow-xs"
+                          : "text-[#5C574F] hover:text-[#1A1916]"
+                      }`}
+                    >
+                      Animated
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Font Library */}

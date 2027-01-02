@@ -17,6 +17,8 @@ import {
   DEFAULT_TILE_STYLE,
   TILE_FINISHES,
   TILE_FONTS,
+  TILE_LETTER_SIZE_MAX,
+  TILE_LETTER_SIZE_MIN,
   type TileStyleConfig,
 } from "./shared/tileStyles.ts";
 import type {
@@ -50,6 +52,21 @@ function loadInitialTileStyle(): TileStyleConfig {
       typeof parsed.opacity === "number" && Number.isFinite(parsed.opacity)
         ? Math.max(0, Math.min(100, Math.round(parsed.opacity)))
         : DEFAULT_TILE_STYLE.opacity;
+    const letterSize =
+      typeof parsed.letterSize === "number" && Number.isFinite(parsed.letterSize)
+        ? Math.max(
+            TILE_LETTER_SIZE_MIN,
+            Math.min(TILE_LETTER_SIZE_MAX, Math.round(parsed.letterSize))
+          )
+        : DEFAULT_TILE_STYLE.letterSize;
+    const emojiMode =
+      parsed.emojiMode === "all" || parsed.emojiMode === "single"
+        ? parsed.emojiMode
+        : DEFAULT_TILE_STYLE.emojiMode;
+    const emojiMotion =
+      parsed.emojiMotion === "still" || parsed.emojiMotion === "animated"
+        ? parsed.emojiMotion
+        : DEFAULT_TILE_STYLE.emojiMotion;
     return {
       fontId: validFont,
       finishId: validFinish,
@@ -60,6 +77,10 @@ function loadInitialTileStyle(): TileStyleConfig {
       customTextHex:
         typeof parsed.customTextHex === "string" ? parsed.customTextHex : null,
       blurGlass: Boolean(parsed.blurGlass),
+      letterSize,
+      showEmoji: Boolean(parsed.showEmoji),
+      emojiMode,
+      emojiMotion,
     };
   } catch {
     return DEFAULT_TILE_STYLE;
