@@ -137,9 +137,9 @@ export function ThesisDrawer({ open, onClose }: ThesisDrawerProps) {
                   <span className="font-telemetry text-[13px] text-[#1A1916]">
                     6×
                   </span>{" "}
-                  grouping ratio—so words like <strong>SHOP</strong>,{" "}
-                  <strong>AND</strong>, and <strong>SAVE</strong> snap into
-                  instant recognition.
+                  grouping ratio—so phrases like <strong>DREAM</strong> and{" "}
+                  <strong>BIG</strong> or <strong>PURE</strong> and{" "}
+                  <strong>JOY</strong> snap into instant recognition.
                 </p>
               </div>
 
@@ -164,9 +164,9 @@ export function ThesisDrawer({ open, onClose }: ThesisDrawerProps) {
                 <p className="mt-1 text-[15px] text-[#3C3832] leading-[1.6]">
                   First-letter acrostics are among the oldest verified memory
                   aids in human history—from navigation acronyms to music theory.
-                  When a brand phrase spells out vertically along real facts,
-                  the story itself becomes a durable mnemonic anchor instead of
-                  an annoying interruption.
+                  When an emotional signal spells out vertically along real
+                  facts, the story itself becomes a durable mnemonic anchor
+                  instead of an annoying interruption.
                 </p>
               </div>
 
@@ -182,6 +182,37 @@ export function ThesisDrawer({ open, onClose }: ThesisDrawerProps) {
                   every time millions of eyes pass by. Acrostic Labs brings that
                   same restrained, high-trust branding discipline to digital
                   prose.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="font-ui text-[13.5px] font-semibold text-[#1A1916]">
+                  6. The Gmail Inbox Proof: Words Outperform Banners
+                </h4>
+                <p className="mt-1 text-[15px] text-[#3C3832] leading-[1.6]">
+                  <strong>Google Gmail</strong> proved for decades that compact,
+                  word-first AdWords placed calmly inside an email inbox drive
+                  extraordinary trust, clicks, and revenue—without oversized
+                  images or flashing pop-ups competing for attention. Words are
+                  worth a thousand photos when there are no distracting banners
+                  in the way.
+                </p>
+              </div>
+
+              <div className="bg-[#F3EFE5]/85 border-l-2 border-[#0F1E36] pl-4 py-3 pr-3 rounded-r-[2px]">
+                <h4 className="font-ui text-[13.5px] font-semibold text-[#0F1E36]">
+                  7. Sell the Emotion, Not the Commodity
+                </h4>
+                <p className="mt-1 text-[14.5px] text-[#1A1916] leading-[1.6]">
+                  The most beloved Super Bowl commercials rarely shout a spec
+                  sheet or ask you to buy a generic item—they sell{" "}
+                  <strong>BELIEVE</strong>, <strong>COURAGE</strong>,{" "}
+                  <strong>HOPE</strong>, <strong>BELONG</strong>,{" "}
+                  <strong>FREEDOM</strong>, and <strong>TOGETHER</strong>. By
+                  weaving pure emotional signals straight into news, AI answers,
+                  and social feeds, Acrostic Labs turns everyday reading into
+                  high-recall, high-trust brand moments that audiences genuinely
+                  respect.
                 </p>
               </div>
             </div>

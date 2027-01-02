@@ -91,22 +91,28 @@ export function PublisherSurface({
         </div>
       </section>
 
-      {/* Editorial Control Bar: Choose Advert + Letter Cadence */}
+      {/* Editorial Control Bar: Choose Emotional Signal + Letter Cadence */}
       <section
         aria-label="Acrostic synthesis controls"
-        className="py-5 md:py-6 border-b border-[#D6CFC2] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        className="py-5 md:py-6 border-b border-[#D6CFC2] space-y-3.5"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5">
-          <span className="text-[11.5px] uppercase tracking-[0.12em] font-semibold text-[#5C574F] whitespace-nowrap shrink-0">
-            Choose Advert
-          </span>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11.5px] uppercase tracking-[0.12em] font-semibold text-[#5C574F] whitespace-nowrap shrink-0">
+              Emotional Signals · Sell Feeling, Not Products
+            </span>
+            <span className="text-[11.5px] text-[#787166]">
+              10 curated signals + any custom phrase
+            </span>
+          </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            {brands.slice(0, 4).map((b) => {
+            {brands.map((b) => {
               const isActive = activeBrand.id === b.id;
               return (
                 <button
                   key={b.id}
                   type="button"
+                  title={`${b.category} — ${b.tagline}`}
                   onClick={() => onSelectBrand(b)}
                   disabled={loading && isActive}
                   style={
@@ -117,7 +123,7 @@ export function PublisherSurface({
                         }
                       : undefined
                   }
-                  className={`px-3 py-1.5 text-[12px] font-telemetry tracking-[0.04em] rounded-[2px] border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 py-1.5 text-[11.5px] font-telemetry tracking-[0.04em] rounded-[2px] border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? "border-transparent"
                       : "bg-[#F3EFE5] text-[#1A1916] border-[#D6CFC2] hover:bg-[#EAE3D3]"
@@ -149,7 +155,7 @@ export function PublisherSurface({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center justify-between lg:justify-start gap-3 pt-1">
           <div className="inline-flex items-center bg-[#EFEAE0] border border-[#D6CFC2] rounded-[3px] p-0.5">
             <button
               type="button"
@@ -282,27 +288,24 @@ export function PublisherSurface({
             </div>
           )}
 
-          {/* Compact Loading Skeleton */}
-          {loading && (
-            <div className="mt-8 space-y-4" aria-busy="true" aria-label="Loading woven article">
-              <div className="text-[12.5px] font-medium text-[#5C574F] flex items-center gap-2">
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#1A1916]" />
-                <span>Weaving “{activeBrand.adWord}” into the article…</span>
+          {/* Original Content Shown Immediately While Weaving (Never Blank) */}
+          {viewMode === "woven" && loading && (
+            <div className="mt-7 space-y-5" aria-busy="true" aria-label="Loading woven article">
+              <div className="py-2 px-3 bg-[#F3EFE5]/80 border border-[#D6CFC2] rounded-[2px] text-[12.5px] font-medium text-[#5C574F] flex items-center gap-2">
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#1A1916] shrink-0" />
+                <span>
+                  Weaving &ldquo;{activeBrand.adWord}&rdquo; into this article—showing original text while updating…
+                </span>
               </div>
-              <div className="border-y border-[#D6CFC2] py-4 space-y-1.5">
-                {activeBrand.adWord
-                  .replace(/\s+/g, "")
-                  .slice(0, 10)
-                  .split("")
-                  .map((_, idx) => (
-                    <div key={idx} className="flex items-center gap-2 animate-pulse">
-                      <span className="w-6 h-6 bg-[#D6CFC2]/70 rounded-[2px] shrink-0" />
-                      <div
-                        className="h-3.5 bg-[#E5DEC9] rounded-[2px]"
-                        style={{ width: `${Math.max(58, 92 - (idx % 3) * 11)}%` }}
-                      />
-                    </div>
-                  ))}
+              <div className="space-y-4">
+                {CANONICAL_ARTICLE.paragraphs.map((paragraph, idx) => (
+                  <p
+                    key={`loading-orig-${idx}`}
+                    className="font-editorial text-[16px] md:text-[17px] leading-[1.62] text-[#1A1916] max-w-[66ch]"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
               </div>
             </div>
           )}
@@ -533,9 +536,9 @@ export function PublisherSurface({
                   Millions of Unique Campaigns
                 </dt>
                 <dd className="text-[13.5px] text-[#5C574F] leading-[1.55] mt-0.5">
-                  Multi-word phrases like &ldquo;SHOP AND SAVE&rdquo; or
-                  &ldquo;PEACE AND HAPPINESS&rdquo; prevent single-word scarcity
-                  while separating words cleanly down the margin.
+                  Emotional signals like &ldquo;DREAM BIG&rdquo; or
+                  &ldquo;STRONGER TOGETHER&rdquo; inspire lasting recall without
+                  crowding the page with distracting banners.
                 </dd>
               </div>
               <div>

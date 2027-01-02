@@ -30,8 +30,8 @@ app.post("/api/acrostic/weave", async (req, res) => {
     const body = req.body || {};
     const result = await generateWeave({
       surface: body.surface === "social" ? "social" : "publisher",
-      adWord: String(body.adWord || "DISCOUNTS"),
-      brandName: String(body.brandName || body.adWord || "Everyday Discounts"),
+      adWord: String(body.adWord || "BELIEVE"),
+      brandName: String(body.brandName || body.adWord || "Believe"),
       brandValueProp: String(body.brandValueProp || ""),
       headline: String(body.headline || ""),
       articleContext: String(body.articleContext || ""),
@@ -57,8 +57,8 @@ app.post("/api/acrostic/chat", async (req, res) => {
     const body = req.body || {};
     const result = await generateAcrosticChat({
       prompt: String(body.prompt || ""),
-      adWord: String(body.adWord || "DISCOUNTS"),
-      brandName: String(body.brandName || body.adWord || "Everyday Discounts"),
+      adWord: String(body.adWord || "BELIEVE"),
+      brandName: String(body.brandName || body.adWord || "Believe"),
       brandValueProp: String(body.brandValueProp || ""),
       history: Array.isArray(body.history) ? body.history : [],
     });

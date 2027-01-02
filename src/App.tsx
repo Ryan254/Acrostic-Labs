@@ -187,7 +187,7 @@ export default function App() {
     let cancelled = false;
     void (async () => {
       await fetchPublisherWeave(activeBrand, activeHeadline, activeArticleContext);
-      for (const preset of PRESET_BRANDS) {
+      for (const preset of PRESET_BRANDS.slice(0, 4)) {
         if (cancelled) break;
         if (preset.id === activeBrand.id) continue;
         const pKey = `${preset.adWord}::${CANONICAL_ARTICLE.headline}`;

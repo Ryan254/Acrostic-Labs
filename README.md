@@ -4,7 +4,7 @@
 
 Google Search Ads, AdSense, and AdMob proved in the twenty-first century that intent-aligned advertising is the most effective economic engine for funding free journalism, independent creators, and universal access to information. Today, zero-click AI summaries and intrusive banner blockers threaten that bargain.
 
-**Acrostic Labs** resolves this crisis without interrupting the reader: it weaves a sponsor's **Acrostic AdWord or multi-word phrase** (e.g., `DISCOUNTS`, `SHOP AND SAVE`, `WATCHES`, `SHOES`, or any custom 3–28 letter phrase) directly into the initial letters of consecutive lines, sentences, and paragraphs across three live surfaces—**Digital Publishers**, **Generative AI Chat**, and **Text-Rich Social Networks**—while preserving every date, day, time, figure, and underlying meaning verbatim across both desktop and mobile.
+**Acrostic Labs** resolves this crisis without interrupting the reader: it weaves an emotional **Acrostic Signal** (such as `BELIEVE`, `COURAGE`, `HOPE`, `BELONG`, `DREAM BIG`, `FEARLESS`, `PURE JOY`, `KINDNESS`, `FREEDOM`, `TOGETHER`, or any custom 3–28 letter phrase) directly into the initial letters of consecutive lines, sentences, and paragraphs across three live surfaces—**Digital Publishers**, **Generative AI Chat**, and **Text-Rich Social Networks**—while preserving every date, day, time, figure, and underlying meaning verbatim across both desktop and mobile.
 
 ---
 
@@ -66,7 +66,7 @@ Google Search Ads, AdSense, and AdMob proved in the twenty-first century that in
 
 - **Tile Atelier (`TileAtelierDrawer`)**: Live typography and finish studio with 7 fine-press display fonts (`Fraunces`, `Cormorant Garamond`, `Cinzel`, `Bodoni Moda`, `Playfair Display`, `Unifraktur`, `Syne`), 7 surface finishes including **Frosted Glass** and **Clear Transparent**, opacity slider (`0%–100%`), hairline/double/borderless frames, frosted blur, custom color pickers, and automatic contrast protection. Persists in `localStorage` and updates instantaneously across every surface.
 - **Clickable Letter Attribution (`OfferDrawer`)**: Every acrostic letter tile on every surface is clickable, opening the advertiser's full destination briefing with the clicked letter highlighted and cookie-free contextual attribution.
-- **Cognitive Science & Economic Thesis (`ThesisDrawer`)**: Explains the historical four-pillar lineage alongside foveal reading physics, banner blindness, Gestalt proximity (`6×`), the Von Restorff effect, dual-coding mnemonic recall, and the commercial aircraft livery principle.
+- **Cognitive Science & Gmail Proof (`ThesisDrawer`)**: Connects the four-pillar legacy to foveal reading physics, banner blindness, Gestalt proximity (`6×`), the Von Restorff effect, dual-coding mnemonic recall, the commercial aircraft livery effect, the **Google Gmail inbox text-ad proof** (*"Words are worth a thousand photos when there are no distracting banners in the way"*), and emotional Super Bowl storytelling.
 - **Self-Stretch Seamless Alignment**: Drop-cap tiles stretch cleanly to match wrapped lines so consecutive letters of a word (such as `O`→`P` in `SHOP`) never suffer blank gaps on any viewport width.
 
 ---
@@ -100,6 +100,6 @@ npm start
 - `server.ts` — Express server serving `/api/acrostic/weave`, `/api/acrostic/chat`, `/api/health`, and Vite dev/production assets.
 - `server/gemini.ts` — `@google/genai` Interactions API wrapper executing `gemini-3.5-flash-lite` single-pass synthesis, programmatic letter verification with targeted repair passes, deterministic semantic/fact auditing, and in-memory edge caching.
 - `src/shared/types.ts` — Shared TypeScript interfaces for server and client.
-- `src/shared/brands.ts` — Generic, trademark-free preset campaigns (`DISCOUNTS`, `SHOP AND SAVE`, `WATCHES`, `SHOES`), multi-word phrase normalization, custom phrase palette generator, and canonical editorial/social content.
+- `src/shared/brands.ts` — 10 trademark-free emotional preset signals (`BELIEVE`, `COURAGE`, `HOPE`, `BELONG`, `DREAM BIG`, `FEARLESS`, `PURE JOY`, `KINDNESS`, `FREEDOM`, `TOGETHER`), multi-word phrase normalization, custom phrase palette generator, and canonical editorial/social content.
 - `src/shared/tileStyles.ts` — Display font registry, glass/transparent surface finishes, and WCAG-aware contrast computation.
 - `src/components/` — `PublisherSurface`, `AiChatSurface`, `SocialSurface`, `AcrosticTile`, `TileAtelierDrawer`, `VerificationPill`, `ThesisDrawer`, `OfferDrawer`, and `CustomBrandModal`.

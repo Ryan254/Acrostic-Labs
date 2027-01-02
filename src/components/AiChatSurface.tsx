@@ -54,7 +54,7 @@ export function AiChatSurface({
     <div className="max-w-[820px] mx-auto px-0 md:px-6 pt-5 md:pt-10 pb-20">
       {/* Surface header */}
       <div className="px-4 md:px-0 pb-5 border-b border-[#D6CFC2]">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-3">
           <div>
             <p className="text-[11.5px] uppercase tracking-[0.14em] text-[#5C574F] font-medium">
               Surface B · Generative AI Assistant
@@ -64,12 +64,13 @@ export function AiChatSurface({
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            {brands.slice(0, 4).map((b) => {
+            {brands.map((b) => {
               const isActive = activeBrand.id === b.id;
               return (
                 <button
                   key={b.id}
                   type="button"
+                  title={`${b.category} — ${b.tagline}`}
                   onClick={() => onSelectBrand(b)}
                   style={
                     isActive

@@ -76,6 +76,7 @@ export function SocialSurface({
               <button
                 key={b.id}
                 type="button"
+                title={`${b.category} — ${b.tagline}`}
                 onClick={() => {
                   onSelectBrand(b);
                   onWeaveThread(SOCIAL_THREADS[0], b);
@@ -88,7 +89,7 @@ export function SocialSurface({
                       }
                     : undefined
                 }
-                className={`px-3 py-1.5 text-[12px] font-telemetry tracking-[0.05em] rounded-[2px] border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-1.5 text-[11.5px] font-telemetry tracking-[0.04em] rounded-[2px] border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? "border-transparent"
                     : "bg-[#F3EFE5] text-[#1A1916] border-[#D6CFC2] hover:bg-[#EAE3D3]"
@@ -101,9 +102,9 @@ export function SocialSurface({
           <button
             type="button"
             onClick={onOpenCustomModal}
-            className="px-3 py-1.5 text-[12px] font-medium text-[#3B0D18] border border-[#3B0D18]/40 rounded-[2px] hover:bg-[#3B0D18]/5 cursor-pointer whitespace-nowrap shrink-0"
+            className="px-2.5 py-1.5 text-[11.5px] font-medium text-[#3B0D18] border border-[#3B0D18]/40 rounded-[2px] hover:bg-[#3B0D18]/5 cursor-pointer whitespace-nowrap shrink-0"
           >
-            {activeBrand.isCustom ? activeBrand.adWord : "+ Custom Keyword"}
+            {activeBrand.isCustom ? activeBrand.adWord : "+ Custom Signal"}
           </button>
           <button
             type="button"
@@ -189,15 +190,20 @@ export function SocialSurface({
               {/* Post Body — ALWAYS preserves all 9 canonical sentences */}
               <div className="mt-4">
                 {isLoading && (
-                  <div className="py-4 text-[13.5px] text-[#5C574F] flex items-center gap-2">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#1A1916]" />
-                    <span>
-                      Weaving {thread.authorName}&apos;s post around{" "}
-                      <span className="font-telemetry text-[#1A1916]">
-                        {activeBrand.adWord}
+                  <div className="space-y-3" aria-busy="true">
+                    <div className="py-1.5 px-3 bg-[#F3EFE5]/80 border border-[#D6CFC2] rounded-[2px] text-[12.5px] text-[#5C574F] flex items-center gap-2">
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#1A1916] shrink-0" />
+                      <span>
+                        Weaving {thread.authorName}&apos;s post around{" "}
+                        <span className="font-telemetry text-[#1A1916]">
+                          {activeBrand.adWord}
+                        </span>
+                        …
                       </span>
-                      …
-                    </span>
+                    </div>
+                    <p className="font-ui text-[15.5px] leading-[1.62] text-[#1A1916]">
+                      {thread.canonicalPost}
+                    </p>
                   </div>
                 )}
 

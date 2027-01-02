@@ -20,11 +20,11 @@ interface CustomBrandModalProps {
 }
 
 const PHRASE_PRESETS = [
-  "BIG DISCOUNTS",
-  "SHOP AND SAVE NOW",
+  "DREAM BIG TODAY",
+  "STRONGER TOGETHER",
+  "NEVER GIVE UP",
   "PEACE AND HAPPINESS",
-  "FLIGHTS AND HOTELS",
-  "COFFEE AND BAKERY",
+  "RISE AND SHINE",
 ];
 
 export function CustomBrandModal({
@@ -33,7 +33,7 @@ export function CustomBrandModal({
   currentHeadline,
   onApply,
 }: CustomBrandModalProps) {
-  const [adWord, setAdWord] = useState("BIG DISCOUNTS");
+  const [adWord, setAdWord] = useState("DREAM BIG TODAY");
   const [brandName, setBrandName] = useState("");
   const [valueProp, setValueProp] = useState("");
   const [headline, setHeadline] = useState(currentHeadline);
@@ -137,7 +137,7 @@ export function CustomBrandModal({
                 );
                 if (error) setError("");
               }}
-              placeholder="SHOP AND SAVE NOW, BIG DISCOUNTS..."
+              placeholder="STRONGER TOGETHER, NEVER GIVE UP..."
               className="w-full px-3.5 py-2.5 bg-white border border-[#D6CFC2] rounded-[3px] font-telemetry text-[14.5px] tracking-[0.08em] text-[#1A1916]"
             />
             <div className="mt-2 flex items-center gap-1.5 flex-wrap">
@@ -171,7 +171,7 @@ export function CustomBrandModal({
                 type="text"
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
-                placeholder="e.g. Holiday Savings"
+                placeholder="e.g. Never Give Up"
                 className="w-full px-3 py-2 bg-white border border-[#D6CFC2] rounded-[3px] text-[14px] text-[#1A1916]"
               />
             </div>
@@ -180,14 +180,14 @@ export function CustomBrandModal({
                 htmlFor="custom-value-prop"
                 className="block text-[12.5px] font-medium text-[#1A1916] mb-1.5"
               >
-                Focus / Value Prop (optional)
+                Emotion / Core Message (optional)
               </label>
               <input
                 id="custom-value-prop"
                 type="text"
                 value={valueProp}
                 onChange={(e) => setValueProp(e.target.value)}
-                placeholder="e.g. Transparent everyday value"
+                placeholder="e.g. Quiet resilience that moves teams forward"
                 className="w-full px-3 py-2 bg-white border border-[#D6CFC2] rounded-[3px] text-[14px] text-[#1A1916]"
               />
             </div>
